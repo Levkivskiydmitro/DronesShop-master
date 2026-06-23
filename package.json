@@ -1,0 +1,14 @@
+{
+  "name": "drones",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "pull": "cd DronesShop-Backend && git pull && cd ../DronesShop-Frontend && git pull",
+    "start:backend": "cd DronesShop-Backend && npm install && npm run start",
+    "start:frontend": "cd DronesShop-Frontend && npm install && npm run start"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

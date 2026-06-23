@@ -1,0 +1,125 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          Int       @id @default(autoincrement())
+  firstName   String
+  lastName    String?
+  patronymic  String?
+  birthday    DateTime?
+  phoneNumber String?
+  email       String    @unique
+  password    String
+  orders      Order[]
+  addresses   Address[]
+  verificationCodes VerificationCode[]
+}
+
+model Address {
+  id               Int    @id @default(autoincrement())
+  city             String
+  street           String
+  houseNumber      Int
+  apartamentNumber Int
+  entranceNumber   Int
+  user             User?  @relation(fields: [userId], references: [id])
+  userId           Int?
+}
+
+model Order {
+  id             Int              @id @default(autoincrement())
+  firstName      String
+  lastName       String
+  patronymic     String
+  phoneNumber    String
+  email          String
+  user           User?            @relation(fields: [userId], references: [id])
+  userId         Int?
+  status         String           @default("Оформлено")
+  totalPrice     Int
+  discountPrice  Int
+  typePay        String
+  trackingNumber String
+  ref            String
+  isCanceled     Boolean          @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  products ProductOnOrder[]
+}
+
+model Product {
+  id           Int    @id @default(autoincrement())
+  name         String
+  previewPhoto String
+  description  String
+  price        Int
+  discount     Int
+  totalStorage Int
+
+  category   Category          @relation(fields: [categoryId], references: [id])
+  categoryId Int
+  blocksInfo     BlockInfo[]
+  orders ProductOnOrder[]
+}
+
+model ProductOnOrder {
+  product   Product @relation(fields: [productId], references: [id])
+  productId Int
+  order     Order   @relation(fields: [orderId], references: [id])
+  orderId   Int
+  ordered   Int
+
+  @@id([productId, orderId])
+}
+
+model BlockInfo {
+  id           Int    @id @default(autoincrement())
+  title        String
+  description  String
+  typeView     String
+  priorityView Int
+  media        String
+
+  product   Product          @relation(fields: [productId], references: [id])
+  productId Int
+  params    ParametersInfo[]
+}
+
+model ParametersInfo {
+  id          Int       @id @default(autoincrement())
+  name        String
+  parameter   String
+  blockInfo   BlockInfo @relation(fields: [blockInfoId], references: [id])
+  blockInfoId Int
+}
+
+model Category {
+  id          Int       @id @default(autoincrement())
+  name        String
+  icon        String
+  products    Product[]
+}
+
+model VerificationCode {
+  id        Int      @id @default(autoincrement())
+  email     String   
+  code      String
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id])
+  userId    Int
+
+  @@index([email])
+}
